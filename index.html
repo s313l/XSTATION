@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <!-- Google Site Verification -->
+    <meta name="google-site-verification" content="GIOHt7KHS0_CDjB5V3ofyTup-0CJMTwLJeoEjBEnqKw" />
+    
+    <title>X STATION</title>
+    
+    <!-- Favicon & Cross-Platform Icons (Browsers, Tabs, Bookmarks) -->
+    <link rel="icon" type="image/png" sizes="192x192" href="https://i.imgur.com/7ivRKfx.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="https://i.imgur.com/7ivRKfx.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="https://i.imgur.com/7ivRKfx.png">
+    <link rel="shortcut icon" href="https://i.imgur.com/7ivRKfx.png">
+
+    <!-- Apple/iOS Settings (Mobile Home Screen, Pinned Tabs Safari) -->
+    <link rel="apple-touch-icon" href="https://i.imgur.com/7ivRKfx.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="https://i.imgur.com/7ivRKfx.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="https://i.imgur.com/7ivRKfx.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="https://i.imgur.com/7ivRKfx.png">
+    <link rel="mask-icon" href="https://i.imgur.com/7ivRKfx.png" color="#d4af37">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="X STATION">
+
+    <!-- Windows/Microsoft Settings (Start Tile, Taskbar Shortcut) -->
+    <meta name="application-name" content="X STATION">
+    <meta name="msapplication-TileColor" content="#121212">
+    <meta name="msapplication-TileImage" content="https://i.imgur.com/7ivRKfx.png">
+
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#121212">
+    
+    <!-- PWA Manifest (Mobile Home Screen Android, Installable Web App, Tab Switcher) -->
+    <link rel="manifest" href='data:application/manifest+json,{"name":"X STATION","short_name":"X STATION","start_url":".","display":"standalone","background_color":"#121212","theme_color":"#d4af37","icons":[{"src":"https://i.imgur.com/7ivRKfx.png","sizes":"192x192","type":"image/png"},{"src":"https://i.imgur.com/7ivRKfx.png","sizes":"512x512","type":"image/png"}]}'>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Saira+Stencil+One&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* -------------------
+           Reset & Base Styles
+           ------------------- */
+        :root {
+            /* Palette */
+            --primary-gradient: linear-gradient(135deg, #d4af37 0%, #aa8c2c 100%);
+            --primary-color: #d4af37;
+            --bg-dark: #0f0f0f;
+            --glass-bg: rgba(30, 30, 30, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-light: #ffffff;
+            --text-gray: #a0a0a0;
+            --danger: #ff4757;
+            --success: #2ed573;
+            
+            /* Spacing & Radius */
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+            --shadow-soft: 0 10px 40px -10px rgba(0,0,0,0.5);
+            --shadow-glow: 0 0 20px rgba(212, 175, 55, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(212, 175, 55, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(212, 175, 55, 0.05) 0%, transparent 40%);
+            color: var(--text-light);
+            height: 100vh;
+            height: 100dvh; 
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* -------------------
+           Components & Utilities
+           ------------------- */
+        
+        .view {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.96) translateY(10px);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        .view.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1) translateY(0);
+            z-index: 20;
+        }
+
+        /* -------------------
+           1. Splash Screen
+           ------------------- */
+        #view-splash {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 30px;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000000 100%);
+        }
+
+        .logo-container {
+            width: min(320px, 70vw); 
+            height: min(320px, 70vw);
+            margin-bottom: 40px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .logo-container::after {
+            content: '';
+            position: absolute;
+            width: 80%;
+            height: 80%;
+            background: var(--primary-color);
+            filter: blur(60px);
+            opacity: 0.15;
+            z-index: -1;
+            border-radius: 50%;
+        }
+
+        .logo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5));
+        }
+
+        /* --- Text Styling --- */
+        .char-x {
+            background: linear-gradient(135deg, #38bdf8 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(56, 189, 248, 0.5));
+        }
+
+        .char-gold {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .app-title {
+            font-family: 'Saira Stencil One', sans-serif;
+            font-size: clamp(2rem, 8vw, 3rem);
+            font-weight: bold; 
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .app-subtitle {
+            color: var(--text-gray);
+            font-size: 1.5rem;
+            letter-spacing: 0;
+            margin-bottom: 60px;
+            opacity: 0.9;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+        }
+
+        .btn-main {
+            background: var(--primary-gradient);
+            color: #000;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            width: 100%;
+            max-width: 280px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+            transition: transform 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-main:active {
+            transform: scale(0.96);
+        }
+
+        /* -------------------
+           3. Menu Header
+           ------------------- */
+        .menu-header {
+            position: sticky;
+            top: 0;
+            background: rgba(15, 15, 15, 0.98); 
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 100;
+            padding-top: calc(10px + env(safe-area-inset-top)); 
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+        }
+
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 24px;
+        }
+        
+        /* Nav Icons Container */
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 8px 16px;
+            border-radius: 30px;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        /* Logo Pill Container */
+        .brand-pill {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            padding: 8px 16px;
+            border-radius: 30px;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3), inset 0 0 10px rgba(212, 175, 55, 0.05);
+            animation: slideInDown 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .header-logo-text {
+            font-family: 'Saira Stencil One', sans-serif;
+            font-weight: bold;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            margin: 0;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.3));
+        }
+
+        /* Nav Buttons */
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease-out;
+            border-radius: 50%;
+            padding: 4px;
+            margin: -4px;
+        }
+
+        .nav-btn:active {
+            transform: scale(0.85);
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-separator {
+            width: 1px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-icon-img {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 5px rgba(255,255,255,0.2));
+            transition: transform 0.2s;
+            display: block;
+        }
+
+        @keyframes slideInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Categories */
+        .categories-scroll {
+            display: flex;
+            overflow-x: auto;
+            padding: 15px 20px;
+            gap: 12px;
+            scrollbar-width: none;
+            scroll-behavior: smooth;
+            align-items: center;
+            -webkit-overflow-scrolling: touch;
+            -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 5%, black 95%, transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0%, black 5%, black 95%, transparent 100%);
+        }
+        
+        .categories-scroll::-webkit-scrollbar { display: none; }
+
+        .cat-pill {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-gray);
+            padding: 12px 24px;
+            border-radius: 16px; 
+            font-size: 0.95rem;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            border: 1px solid rgba(255,255,255,0.05);
+            flex-shrink: 0;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cat-pill.active {
+            background: var(--primary-gradient);
+            color: #000;
+            font-weight: 900;
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.3);
+        }
+
+        .menu-grid {
+            padding: 20px 24px;
+            display: grid;
+            gap: 16px;
+            padding-bottom: 120px;
+        }
+
+        .product-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            border-radius: var(--radius-md);
+            background: rgba(35, 35, 35, 0.4);
+            border: 1px solid rgba(255,255,255,0.03);
+            transition: transform 0.2s;
+        }
+
+        .product-card:active {
+            transform: scale(0.98);
+            background: rgba(35, 35, 35, 0.7);
+        }
+
+        .product-icon-box {
+            width: 90px;
+            height: 90px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+            position: relative;
+            padding: 5px;
+        }
+
+        .product-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+            transition: transform 0.5s;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3));
+        }
+
+        .product-card:active .product-img {
+            transform: scale(1.05) rotate(2deg);
+        }
+
+        .product-info {
+            flex: 1;
+        }
+
+        .product-name {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+
+        .product-desc {
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            margin-bottom: 10px;
+            line-height: 1.4;
+            font-weight: 600;
+        }
+
+        .product-price {
+            color: var(--primary-color);
+            font-weight: 900;
+            font-size: 1.1rem;
+        }
+
+        /* --- Welcome Toast --- */
+        .toast-welcome {
+            position: fixed;
+            top: calc(20px + env(safe-area-inset-top)); 
+            left: 50%;
+            transform: translateX(-50%) translateY(-200%);
+            opacity: 0;
+            background: linear-gradient(135deg, rgba(35, 35, 35, 0.95) 0%, rgba(15, 15, 15, 0.98) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-right: 3px solid var(--primary-color);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.7), 0 0 30px rgba(212, 175, 55, 0.15);
+            padding: 16px 24px;
+            border-radius: 16px;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            min-width: 300px;
+            max-width: 92%;
+            transition: all 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        .toast-welcome.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast-welcome img {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .toast-content {
+            flex: 1;
+            text-align: right;
+        }
+        
+        .toast-title {
+            margin: 0;
+            color: var(--primary-color);
+            font-family: 'Saira Stencil One', sans-serif;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+        
+        .toast-text {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #e0e0e0;
+            line-height: 1.4;
+            font-weight: 700;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Welcome Toast -->
+    <div id="welcome-toast" class="toast-welcome">
+        <img src="https://i.imgur.com/7ivRKfx.png" alt="Logo">
+        <div class="toast-content">
+            <div class="toast-title">X STATION</div>
+            <div class="toast-text">أهلاً وسهلاً بكم، نتمنى لكم تجربة مميزة 🤍</div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        
+        <!-- 1. SPLASH SCREEN -->
+        <div id="view-splash" class="view active">
+            <div class="logo-container">
+                <img src="https://i.imgur.com/7ivRKfx.png" alt="X STATION" class="logo-img">
+            </div>
+            <h1 class="app-title">
+                <span class="char-x">X</span> <span class="char-gold">STATION</span>
+            </h1>
+            <p class="app-subtitle">صالة ألعاب وكافيه</p>
+            
+            <button class="btn-main" onclick="goToView('view-menu')">
+                تصفح المنيو <i class="fas fa-book-open" style="margin-right:8px"></i>
+            </button>
+        </div>
+
+        <!-- 3. MENU -->
+        <div id="view-menu" class="view">
+            <div class="menu-header">
+                <div class="top-nav">
+                    
+                    <!-- (1) اسم الكافيه (يمين الشاشة في العربية RTL) -->
+                    <div class="brand-pill">
+                        <div class="header-logo-text">
+                            <span class="char-x">X</span> <span class="char-gold">STATION</span>
+                        </div> 
+                    </div>
+
+                    <!-- (2) أيقونات التنقل (يسار الشاشة في العربية RTL) -->
+                    <div class="nav-actions">
+                        <!-- Instagram Icon -->
+                        <a href="https://www.instagram.com/xstation_iq/" target="_blank" class="nav-btn">
+                            <img src="https://i.imgur.com/EuaX8BM.png" 
+                                 alt="Instagram" 
+                                 class="nav-icon-img">
+                        </a>
+
+                        <!-- Separator Line -->
+                        <div class="nav-separator"></div>
+
+                        <!-- Back Icon -->
+                        <div onclick="goToView('view-splash')" class="nav-btn">
+                            <img src="https://i.imgur.com/bYGA3se.png" 
+                                 alt="Back"
+                                 class="nav-icon-img"> 
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="categories-scroll" id="categories-container"></div>
+            </div>
+
+            <div class="menu-grid" id="products-container"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DATA ---
+        const categories = [
+            { id: 'hot_coffee', name: 'القهوة الساخنة', icon: 'fa-mug-hot' },
+            { id: 'tea', name: 'الجاي', icon: 'fa-leaf' },
+            { id: 'coffee_milk', name: 'القهوة مع الحليب', icon: 'fa-mug-saucer' },
+            { id: 'ice_latte', name: 'ايس لاتيه', icon: 'fa-glass-water' },
+            { id: 'mojito', name: 'الموهيتو', icon: 'fa-cocktail' },
+            { id: 'smoothie', name: 'السموذي', icon: 'fa-blender' },
+            { id: 'ice_tea', name: 'الايس تي', icon: 'fa-glass-water-droplet' },
+            { id: 'milkshake', name: 'الميلك شيك', icon: 'fa-ice-cream' },
+            { id: 'sweets', name: 'الحلويات', icon: 'fa-cookie' },
+            { id: 'crepe', name: 'الكريب', icon: 'fa-stroopwafel' },
+            { id: 'ice_cream', name: 'الايسكريم', icon: 'fa-ice-cream' },
+            { id: 'juices', name: 'العصائر الطبيعية', icon: 'fa-lemon' },
+            { id: 'energy_drinks', name: 'مشروبات الطاقة', icon: 'fa-bolt' },
+            { id: 'x_station_drinks', name: 'مشروبات X station', icon: 'fa-star' },
+            { id: 'hookah', name: 'الاراكيل', icon: 'fa-wind' },
+            { id: 'soft_drinks', name: 'المشروبات الغازيه', icon: 'fa-bottle-droplet' },
+            { id: 'snacks', name: 'السناكات', icon: 'fa-box-open' }
+        ];
+
+        // 3D Fluent Emojis Base URL للصور البديلة الاحترافية
+        const iconBase = "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis";
+
+        const products = [
+            // القهوه الساخنه
+            { id: 101, cat: 'hot_coffee', name: 'اسبريسو', price: 2500, desc: '', img: 'x/اسبريسو.JPEG' },
+            { id: 102, cat: 'hot_coffee', name: 'دبل اسبريسو', price: 3500, desc: '', img: 'x/دبل اسبريسو.JPEG' },
+            { id: 103, cat: 'hot_coffee', name: 'مكياتو كراميل', price: 3500, desc: '', img: 'x/مكياتو كراميل.JPEG' },
+            { id: 104, cat: 'hot_coffee', name: 'امريكانو', price: 3000, desc: '', img: 'x/امريكانو.JPEG' },
+            { id: 105, cat: 'hot_coffee', name: 'كورتادو', price: 3000, desc: '', img: 'x/كورتادو.JPEG' },
+            { id: 106, cat: 'hot_coffee', name: 'قهوه تركية', price: 2000, desc: '', img: 'x/قهوه تركية.JPEG' },
+            { id: 107, cat: 'hot_coffee', name: 'قهوه عثمانية', price: 2500, desc: '', img: 'x/قهوه عثمانية.JPEG' },
+            { id: 108, cat: 'hot_coffee', name: 'قهوة بندق', price: 2500, desc: '', img: 'x/قهوة بندق.JPEG' },
+
+            // الجاي
+            { id: 201, cat: 'tea', name: 'جاي عراقي', price: 500, desc: '', img: 'x/جاي عراقي.JPEG' },
+            { id: 202, cat: 'tea', name: 'جاي كرك', price: 2000, desc: '', img: 'x/جاي كرك.JPEG' },
+            { id: 203, cat: 'tea', name: 'جاي بحليب', price: 1500, desc: '', img: 'x/جاي بحليب.JPEG' },
+            { id: 204, cat: 'tea', name: 'جاي ليمون', price: 2000, desc: '', img: 'x/جاي ليمون.JPEG' },
+
+            // القهوه مع الحليب
+            { id: 301, cat: 'coffee_milk', name: 'لاتيه كلاسك', price: 3000, desc: '', img: 'x/لاتيه كلاسك.png' },
+            { id: 302, cat: 'coffee_milk', name: 'كابتشينو سبيشال', price: 3500, desc: '', img: 'x/كابتشينو سبيشال.JPEG' },
+            { id: 303, cat: 'coffee_milk', name: 'لاتيه ارت', price: 3000, desc: '', img: 'x/لاتيه ارت.JPEG' },
+            { id: 304, cat: 'coffee_milk', name: 'بستاشيو لاتيه', price: 4500, desc: '', img: 'x/بستاشيو لاتيه.JPEG' },
+            { id: 305, cat: 'coffee_milk', name: 'موكا', price: 3500, desc: '', img: 'x/موكا.JPEG' },
+            { id: 306, cat: 'coffee_milk', name: 'موكا سبيشال', price: 4000, desc: '', img: 'x/موكا سبيشال.JPEG' },
+            { id: 307, cat: 'coffee_milk', name: 'هوت جوكلت', price: 3500, desc: '', img: 'x/هوت جوكلت.JPEG' },
+
+            // ايس لاتيه
+            { id: 401, cat: 'ice_latte', name: 'لاتيه مثلج', price: 3000, desc: '', img: 'x/لاتيه مثلج.JPEG' },
+            { id: 402, cat: 'ice_latte', name: 'لاتيه بالكراميل مثلج', price: 3500, desc: '', img: 'x/لاتيه بالكراميل مثلج.JPEG' },
+            { id: 403, cat: 'ice_latte', name: 'ايس لاتيه بندق', price: 3500, desc: '', img: 'x/ايس لاتيه بندق.JPEG' },
+            { id: 404, cat: 'ice_latte', name: 'ايس لاتيه ڤانيلا', price: 3500, desc: '', img: 'x/ايس لاتيه ڤانيلا.JPEG' },
+            { id: 405, cat: 'ice_latte', name: 'لاتيه بالنوتيلا مثلج', price: 3500, desc: '', img: 'x/لاتيه بالنوتيلا مثلج.JPEG' },
+            { id: 406, cat: 'ice_latte', name: 'أمريكانو مثلج', price: 3000, desc: '', img: 'x/أمريكانو مثلج.JPEG' },
+            { id: 407, cat: 'ice_latte', name: 'لاتيه بالفستق مثلج', price: 4500, desc: '', img: 'x/لاتيه بالفستق مثلج.JPEG' },
+            { id: 408, cat: 'ice_latte', name: 'سبانش لاتيه مثلج', price: 4500, desc: '', img: 'x/سبانش لاتيه مثلج.JPEG' },
+
+            // الموهيتو
+            { id: 501, cat: 'mojito', name: 'موهيتو بلو', price: 3500, desc: '', img: 'x/موهيتو بلو.JPEG' },
+            { id: 502, cat: 'mojito', name: 'موهيتو فراولة', price: 3500, desc: '', img: 'x/موهيتو فراولة.JPEG' },
+            { id: 503, cat: 'mojito', name: 'موهيتو رمان', price: 3500, desc: '', img: 'x/موهيتو رمان.JPEG' },
+            { id: 504, cat: 'mojito', name: 'روز بيري موهيتو', price: 4000, desc: '', img: 'x/روز بيري موهيتو.JPEG' },
+            { id: 505, cat: 'mojito', name: 'منكا موهيتو', price: 4000, desc: '', img: 'x/منكا موهيتو.JPEG' },
+            { id: 506, cat: 'mojito', name: 'موهيتو خوخ', price: 4000, desc: '', img: 'x/موهيتو خوخ.JPEG' },
+            { id: 507, cat: 'mojito', name: 'موهيتو توت', price: 4000, desc: '', img: 'x/موهيتو توت.JPEG' },
+            { id: 508, cat: 'mojito', name: 'موهيتو ليمون', price: 3500, desc: '', img: 'x/موهيتو ليمون.JPEG' },
+
+            // السموذي
+            { id: 601, cat: 'smoothie', name: 'سموذي فراولة', price: 4000, desc: '', img: 'x/سموذي فراولة.JPEG' },
+            { id: 602, cat: 'smoothie', name: 'سموذي بلاك بيري', price: 4000, desc: '', img: 'x/سموذي بلاك بيري.JPEG' },
+            { id: 603, cat: 'smoothie', name: 'سموذي منكا', price: 4500, desc: '', img: 'x/سموذي منكا.JPEG' },
+            { id: 604, cat: 'smoothie', name: 'مكس استوائي', price: 4500, desc: '', img: 'x/مكس استوائي.JPEG' },
+            { id: 605, cat: 'smoothie', name: 'اكس ستيشن سموذي', price: 4500, desc: '', img: 'x/اكس ستيشن سموذي.JPEG' },
+            { id: 606, cat: 'smoothie', name: 'سموذي سمر', price: 4500, desc: '', img: 'x/سموذي سمر.JPEG' },
+
+            // الايس تي
+            { id: 701, cat: 'ice_tea', name: 'ايس تي ليمون', price: 4000, desc: '', img: 'x/ايس تي ليمون.JPEG' },
+            { id: 702, cat: 'ice_tea', name: 'ايس تي خوخ', price: 4000, desc: '', img: 'x/ايس تي خوخ.JPEG' },
+
+            // الميلك شيك
+            { id: 801, cat: 'milkshake', name: 'ميلك شيك شوكولاتة', price: 4500, desc: '', img: 'x/ميلك شيك شوكولاتة.JPEG' },
+            { id: 802, cat: 'milkshake', name: 'ميلك شيك لوتس', price: 4500, desc: '', img: 'x/ميلك شيك لوتس.JPEG' },
+            { id: 803, cat: 'milkshake', name: 'ميلك شيك فراولة', price: 4500, desc: '', img: 'x/ميلك شيك فراولة.JPEG' },
+            { id: 804, cat: 'milkshake', name: 'ميلك شيك كندر', price: 5000, desc: '', img: 'x/ميلك شيك كندر.JPEG' },
+            { id: 805, cat: 'milkshake', name: 'ميلك شيك بستاشيو', price: 5000, desc: '', img: 'x/ميلك شيك بستاشيو.JPEG' },
+            { id: 806, cat: 'milkshake', name: 'ميلك شيك كتكات', price: 5000, desc: '', img: 'x/ميلك شيك كتكات.JPEG' },
+            { id: 807, cat: 'milkshake', name: 'ميلك شيك سنيكرز', price: 5000, desc: '', img: 'x/ميلك شيك سنيكرز.JPEG' },
+            { id: 808, cat: 'milkshake', name: 'ميلك شيك موز', price: 4500, desc: '', img: 'x/ميلك شيك موز.JPEG' },
+
+            // الحلويات
+            { id: 901, cat: 'sweets', name: 'كوكيز', price: 2000, desc: '', img: 'x/كوكيز.JPEG' },
+            { id: 902, cat: 'sweets', name: 'قطعة كيك', price: 2500, desc: '', img: 'x/قطعة كيك.JPEG' },
+            { id: 903, cat: 'sweets', name: 'صحن كيك (3قطع)', price: 6000, desc: '', img: 'x/صحن كيك (3قطع).JPEG' },
+            { id: 904, cat: 'sweets', name: 'كب كيك نوتيلا وايس كريم', price: 3000, desc: '', img: 'x/كب كيك نوتيلا وايس كريم.JPEG' },
+            { id: 905, cat: 'sweets', name: 'كب كيك نوتيلا وفواكه', price: 4000, desc: '', img: 'x/كب كيك نوتيلا وفواكه.JPEG' },
+            { id: 906, cat: 'sweets', name: 'بستاشيك', price: 3500, desc: '', img: 'x/بستاشيك.JPEG' },
+            { id: 907, cat: 'sweets', name: 'بستاشيك لوتس', price: 4000, desc: '', img: 'x/بستاشيك لوتس.JPEG' },
+            { id: 908, cat: 'sweets', name: 'بستاشيك فستق', price: 4500, desc: '', img: 'x/بستاشيك فستق.JPEG' },
+
+            // الكريب
+            { id: 1001, cat: 'crepe', name: 'كريب كلاسيك', price: 2000, desc: '', img: 'x/كريب كلاسيك.JPEG' },
+            { id: 1002, cat: 'crepe', name: 'فواكه نوتيلا واللوتس', price: 5000, desc: '', img: 'x/فواكه نوتيلا واللوتس.JPEG' },
+            { id: 1003, cat: 'crepe', name: 'بان كيك كلاسيك', price: 3000, desc: '', img: 'x/بان كيك كلاسيك.JPEG' },
+            { id: 1004, cat: 'crepe', name: 'بان كيك سبيشال', price: 4500, desc: '', img: 'x/بان كيك سبيشال.JPEG' },
+            { id: 1005, cat: 'crepe', name: 'سلطة فواكه كبير', price: 5000, desc: '', img: 'x/سلطة فواكه كبير.JPEG' },
+            { id: 1006, cat: 'crepe', name: 'سلطة فواكه صغير', price: 3000, desc: '', img: 'x/سلطة فواكه صغير.JPEG' },
+
+            // الايسكريم
+            { id: 1101, cat: 'ice_cream', name: 'ايسكريم صغير', price: 1000, desc: '', img: 'x/ايسكريم صغير.JPEG' },
+            { id: 1102, cat: 'ice_cream', name: 'ايسكريم وسط', price: 2000, desc: '', img: 'x/ايسكريم وسط.JPEG' },
+            { id: 1103, cat: 'ice_cream', name: 'ايسكريم كبير', price: 4000, desc: '', img: 'x/ايسكريم كبير.JPEG' },
+
+            // العصائر الطبيعية
+            { id: 1201, cat: 'juices', name: 'عصير برتقال', price: 3000, desc: '', img: 'x/عصير برتقال.JPEG' },
+            { id: 1202, cat: 'juices', name: 'عصير ليمون', price: 3000, desc: '', img: 'x/عصير ليمون.JPEG' },
+            { id: 1203, cat: 'juices', name: 'عصير ليمون ونعناع', price: 3000, desc: '', img: 'x/عصير ليمون ونعناع.JPEG' },
+            { id: 1204, cat: 'juices', name: 'عصير موز حليب', price: 3000, desc: '', img: 'x/عصير موز حليب.JPEG' },
+            { id: 1205, cat: 'juices', name: 'عصير فراولة', price: 3000, desc: '', img: 'x/عصير فراولة.JPEG' },
+            { id: 1206, cat: 'juices', name: 'عصير بطيخ', price: 3000, desc: '', img: 'x/عصير بطيخ.JPEG' },
+            { id: 1207, cat: 'juices', name: 'عصير برتقال & رمان', price: 4000, desc: '', img: 'x/عصير برتقال & رمان.JPEG' },
+            { id: 1208, cat: 'juices', name: 'عصير كيوي', price: 4000, desc: '', img: 'x/عصير كيوي.JPEG' },
+            { id: 1209, cat: 'juices', name: 'عصير منكا', price: 4000, desc: '', img: 'x/عصير منكا.JPEG' },
+            { id: 1210, cat: 'juices', name: 'عصير اناناس', price: 4000, desc: '', img: 'x/عصير اناناس.JPEG' },
+
+            // مشروبات الطاقة
+            { id: 1301, cat: 'energy_drinks', name: 'مكسيكي', price: 3000, desc: '', img: 'x/مكسيكي.JPEG' },
+            { id: 1302, cat: 'energy_drinks', name: 'بلو باور', price: 4000, desc: '', img: 'x/بلو باور.JPEG' },
+            { id: 1303, cat: 'energy_drinks', name: 'مكس باور توت+فراوله', price: 4500, desc: '', img: 'x/مكس باور توت+فراوله.JPEG' },
+            { id: 1304, cat: 'energy_drinks', name: 'منكا خوخ', price: 4500, desc: '', img: 'x/منكا خوخ.JPEG' },
+
+            // مشروبات X station
+            { id: 1401, cat: 'x_station_drinks', name: 'X station', price: 5000, desc: '', img: 'x/X station.JPEG' },
+            { id: 1402, cat: 'x_station_drinks', name: 'سمر بينك', price: 5000, desc: '', img: 'x/سمر بينك.JPEG' },
+            { id: 1403, cat: 'x_station_drinks', name: 'مكس فروتي', price: 5000, desc: '', img: 'x/مكس فروتي.JPEG' },
+
+            // الاراكيل
+            { id: 1501, cat: 'hookah', name: 'تفاحتين', price: 5000, desc: '', img: 'x/اركيلة.PNG' },
+            { id: 1502, cat: 'hookah', name: 'علج', price: 5000, desc: '', img: 'x/اركيلة.PNG' },
+            { id: 1503, cat: 'hookah', name: 'علج نعناع', price: 5000, desc: '', img: 'x/اركيلة.PNG' },
+            { id: 1504, cat: 'hookah', name: 'ليمون نعناع', price: 5000, desc: '', img: 'x/اركيلة.PNG' },
+            { id: 1505, cat: 'hookah', name: 'نعناع', price: 5000, desc: '', img: 'x/اركيلة.PNG' },
+            { id: 1506, cat: 'hookah', name: 'عنب', price: 6000, desc: '', img: 'x/اركيلة.PNG' },
+            { id: 1507, cat: 'hookah', name: 'شيطان', price: 6000, desc: '', img: 'x/اركيلة.PNG' },
+            { id: 1508, cat: 'hookah', name: 'انكليزي', price: 5000, desc: '', img: 'x/اركيلة.PNG' },
+            { id: 1509, cat: 'hookah', name: 'معجنات', price: 5000, desc: '', img: 'x/اركيلة.PNG' },
+            { id: 1510, cat: 'hookah', name: 'ليمون', price: 5000, desc: '', img: 'x/اركيلة.PNG' },
+            { id: 1511, cat: 'hookah', name: 'فنجان', price: 3000, desc: '', img: 'x/اركيلة.PNG' },
+
+            // المشروبات الغازيه
+            { id: 1601, cat: 'soft_drinks', name: 'بيبسي', price: 500, desc: '', img: 'x/بيبسي.JPEG' },
+            { id: 1602, cat: 'soft_drinks', name: 'سفن', price: 500, desc: '', img: 'x/سفن.JPEG' },
+            { id: 1603, cat: 'soft_drinks', name: 'ديو', price: 500, desc: '', img: 'x/ديو.JPEG' },
+            { id: 1604, cat: 'soft_drinks', name: 'شاني', price: 500, desc: '', img: 'x/شاني.JPEG' },
+            { id: 1605, cat: 'soft_drinks', name: 'ميرندا', price: 500, desc: '', img: 'x/ميرندا.JPEG' },
+            { id: 1606, cat: 'soft_drinks', name: 'تفاح', price: 500, desc: '', img: 'x/تفاح.JPEG' },
+
+            // السناكات
+            { id: 1701, cat: 'snacks', name: 'جبس ماكس', price: 1000, desc: '', img: 'x/جبس ماكس.png' },
+            { id: 1702, cat: 'snacks', name: 'جبس ليز', price: 500, desc: '', img: 'x/جبس ليز.JPEG' },
+            { id: 1703, cat: 'snacks', name: 'جبس دوريتوس', price: 1000, desc: '', img: 'x/جبس دوريتوس.JPEG' }
+        ];
+
+        // --- STATE ---
+        let state = {
+            view: 'view-splash',
+            activeCat: 'hot_coffee'
+        };
+
+        // --- INIT ---
+        function init() {
+            renderCategories();
+            renderProducts();
+            
+            // Show Welcome Message
+            setTimeout(() => {
+                const toast = document.getElementById('welcome-toast');
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 4000);
+            }, 1000);
+        }
+
+        // --- LOGIC ---
+        function renderCategories() {
+            const container = document.getElementById('categories-container');
+            container.innerHTML = categories.map(c => `
+                <div class="cat-pill ${c.id === state.activeCat ? 'active' : ''}" 
+                     onclick="setCategory('${c.id}', this)">
+                    ${c.name}
+                </div>
+            `).join('');
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('products-container');
+            const filtered = products.filter(p => p.cat === state.activeCat);
+            const catIcon = categories.find(c => c.id === state.activeCat).icon;
+
+            container.innerHTML = filtered.map((p, index) => {
+                const delay = index * 0.05;
+                
+                return `
+                <div class="product-card" style="animation: float 0.5s ease-out backwards; animation-delay: ${delay}s">
+                    <div class="product-icon-box">
+                        <img src="${p.img}" alt="${p.name}" class="product-img" loading="lazy" onerror="this.src='https://i.imgur.com/7ivRKfx.png'">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-name">${p.name}</div>
+                        ${p.desc ? `<div class="product-desc">${p.desc}</div>` : ''}
+                    </div>
+                    <div class="product-price">${p.price.toLocaleString()} د.ع</div>
+                </div>
+            `}).join('');
+        }
+
+        // --- ACTIONS ---
+        function setCategory(id, el) {
+            state.activeCat = id;
+            el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            renderCategories();
+            renderProducts();
+        }
+
+        // --- VIEW NAV ---
+        function goToView(id) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            state.view = id;
+        }
+
+        function resetApp() {
+            goToView('view-splash');
+        }
+
+        // --- Touch Effect Function ---
+        function createRipple(e) {
+            // Get coordinates
+            const x = e.clientX || (e.touches && e.touches[0].clientX);
+            const y = e.clientY || (e.touches && e.touches[0].clientY);
+            
+            if (x === undefined || y === undefined) return;
+
+            const ripple = document.createElement('div');
+            ripple.classList.add('click-effect');
+            ripple.style.left = `${x}px`;
+            ripple.style.top = `${y}px`;
+            
+            document.body.appendChild(ripple);
+            
+            // Remove after animation
+            ripple.addEventListener('animationend', () => {
+                ripple.remove();
+            });
+        }
+        
+        // Add listeners
+        document.addEventListener('mousedown', createRipple);
+        document.addEventListener('touchstart', createRipple, { passive: true });
+
+        init();
+
+    </script>
+</body>
+</html>
